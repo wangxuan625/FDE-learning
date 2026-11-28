@@ -54,6 +54,7 @@
 
         <nav class="topbar__nav" aria-label="网站工具">
           <button class="text-button" type="button" data-open="about-dialog">关于山隐</button>
+          <button class="text-button" type="button" data-open="ambience-dialog">环境音</button>
           <span class="nav-divider" aria-hidden="true"></span>
           <button class="sound-button" id="sound-toggle" type="button" aria-pressed="false" aria-label="开启声音">
             <svg class="sound-icon sound-icon--off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -73,7 +74,7 @@
         <p class="eyebrow"><span></span> 一处不必抵达的山寺</p>
         <h1 id="hero-title">把此刻，<br>还给宁静。</h1>
         <p class="intro__copy">无需远行，也无需言语。<br>听一声木鱼，数一粒念珠，安坐片刻。</p>
-        <button class="enter-button" type="button" data-open="meditation-dialog">
+        <button class="enter-button" id="enter-temple" type="button" aria-controls="meditation-dialog">
           <span>入山静坐</span>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -138,6 +139,23 @@
       </footer>
 
       <div class="scene-status" id="scene-status" role="status">正在入山</div>
+
+      <div class="arrival" id="arrival" data-stage="path" role="status" aria-live="polite" aria-atomic="true">
+        <img
+          class="arrival__hall"
+          src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=photorealistic%20cinematic%20interior%20of%20a%20secluded%20mountain%20temple%20meditation%20hall%20at%20blue%20hour%2C%20dark%20aged%20cedar%20beams%2C%20warm%20amber%20lanterns%2C%20low%20wooden%20altar%20in%20the%20distance%2C%20clear%20polished%20wooden%20floor%20in%20the%20foreground%2C%20open%20wooden%20doors%20framing%20misty%20pine%20forest%2C%20quiet%20sacred%20minimal%20atmosphere%2C%20symmetrical%20first-person%20eye-level%20view%2C%20deep%20forest%20green%20and%20warm%20ivory%20palette%2C%20no%20people%2C%20no%20text%2C%20no%20logos&image_size=landscape_16_9"
+          alt=""
+          aria-hidden="true"
+          fetchpriority="low"
+        >
+        <div class="arrival__shade" aria-hidden="true"></div>
+        <div class="arrival__cushion" aria-hidden="true"><span></span></div>
+        <div class="arrival__caption">
+          <span id="arrival-step">入山</span>
+          <p id="arrival-copy">沿着石径，把喧嚣留在身后。</p>
+        </div>
+      </div>
+
       <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
     </main>
 
@@ -155,6 +173,32 @@
       </div>
       <p class="privacy-note">你的念珠进度只保存在当前浏览器中。声音由浏览器即时生成，不加载外部音频。</p>
       <p class="original-note">以在线寺庙为灵感，场景、文字与交互均为独立创作。</p>
+    </dialog>
+
+    <dialog class="panel panel--ambience" id="ambience-dialog" aria-labelledby="ambience-title">
+      <button class="dialog-close" type="button" data-close aria-label="关闭环境音设置">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <p class="panel__eyebrow">MOUNTAIN SOUNDSCAPE</p>
+      <h2 id="ambience-title">听见山寺，<br>也听见自己。</h2>
+      <p class="panel__lead">松风、溪水与偶来的鸟鸣，各有远近。选择你想留在山中的声音。</p>
+      <div class="ambience-list" role="group" aria-label="环境声通道">
+        <button class="ambience-channel" type="button" data-ambience="wind" aria-pressed="true" aria-label="关闭松风">
+          <span class="ambience-channel__name">松风<small>风过松林，远近相续</small></span>
+          <span class="ambience-switch" aria-hidden="true"></span>
+        </button>
+        <button class="ambience-channel" type="button" data-ambience="stream" aria-pressed="true" aria-label="关闭溪流">
+          <span class="ambience-channel__name">溪流<small>清泉流石，轻轻不散</small></span>
+          <span class="ambience-switch" aria-hidden="true"></span>
+        </button>
+        <button class="ambience-channel" type="button" data-ambience="birds" aria-pressed="true" aria-label="关闭鸟鸣">
+          <span class="ambience-channel__name">鸟鸣<small>偶尔一声，从远山传来</small></span>
+          <span class="ambience-switch" aria-hidden="true"></span>
+        </button>
+      </div>
+      <button class="panel-action bell-button" id="temple-bell" type="button">敲一声远钟</button>
+      <p class="sound-reminder" id="ambience-status">声音尚未开启，点选声音或远钟即可听见。</p>
+      <p class="privacy-note">所有声音均由浏览器即时合成，不加载外部录音。</p>
     </dialog>
 
     <dialog class="panel panel--meditation" id="meditation-dialog" aria-labelledby="meditation-title">
@@ -210,19 +254,22 @@
       </button>
       <p class="panel__eyebrow">ONE HUNDRED & EIGHT</p>
       <h2 id="beads-title">一百零八，慢慢回到一。</h2>
-      <div class="beads-practice">
+      <p class="bead-instruction">按住珠串缓缓拖动，感受每一粒木质念珠的阻尼。</p>
+      <div class="beads-practice" id="beads-practice" role="group" aria-label="可拖动的 108 粒木质念珠，也可使用下方按钮逐粒拨动">
+        <div class="mala-string" aria-hidden="true"></div>
         <div class="beads-orbit" id="beads-orbit" aria-hidden="true"></div>
         <div class="beads-center">
           <output id="bead-count" aria-live="polite">0</output>
           <span>/ 108</span>
           <small id="bead-message">一念一粒，不急不赶</small>
         </div>
+        <div class="mala-tassel" aria-hidden="true"><span></span><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="bead-actions">
         <button class="panel-action" id="bead-next" type="button">拨动一粒</button>
         <button class="reset-button" id="beads-reset" type="button">重新持珠</button>
       </div>
-      <p class="privacy-note">进度仅保存在这台设备的当前浏览器中。</p>
+      <p class="privacy-note">支持触控拖动与设备震动反馈；进度仅保存在当前浏览器中。</p>
     </dialog>
   </body>
 </html>

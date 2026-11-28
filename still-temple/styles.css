@@ -672,6 +672,142 @@ svg {
   opacity: 1;
 }
 
+/* Entering the hall */
+.temple.is-entering :is(.topbar, .intro, .bottom-ui, .side-poem) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms ease;
+}
+
+.temple.is-entering .scene__image {
+  transform: scale(1.2) translateY(2%);
+}
+
+.arrival {
+  position: absolute;
+  z-index: 18;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  background: rgba(6, 15, 11, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms ease, visibility 600ms;
+}
+
+.arrival.is-active {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.arrival__hall,
+.arrival__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.arrival__hall {
+  object-fit: cover;
+  object-position: center;
+  clip-path: inset(46% 0);
+  opacity: 0;
+  transform: scale(1.14) translateY(-3%);
+  transition: clip-path 1000ms ease, opacity 900ms ease, transform 1150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arrival[data-stage="hall"] .arrival__hall,
+.arrival[data-stage="seated"] .arrival__hall {
+  clip-path: inset(0);
+  opacity: 0.94;
+  transform: scale(1.04) translateY(0);
+}
+
+.arrival[data-stage="seated"] .arrival__hall {
+  transform: scale(1.17) translateY(4%);
+}
+
+.arrival__shade {
+  background:
+    radial-gradient(circle at 50% 48%, transparent 20%, rgba(5, 13, 9, 0.35) 80%),
+    linear-gradient(180deg, rgba(5, 13, 9, 0.4), transparent 35%, rgba(5, 13, 9, 0.5));
+  pointer-events: none;
+}
+
+.arrival__cushion {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  width: 190px;
+  height: 76px;
+  transform: translate(-50%, 85px) scale(0.68);
+  border: 1px solid rgba(213, 183, 128, 0.24);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 46% 25%, #786449 0, #4e4030 38%, #29231b 72%, #171510 100%);
+  box-shadow: 0 26px 35px rgba(0, 0, 0, 0.55), inset 0 -9px 15px rgba(0, 0, 0, 0.42), inset 0 4px 7px rgba(238, 215, 169, 0.13);
+  opacity: 0;
+  transition: opacity 700ms ease, transform 1000ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arrival__cushion::after {
+  position: absolute;
+  inset: 9px 13px 24px;
+  border: 1px solid rgba(236, 211, 162, 0.15);
+  border-radius: 50%;
+  content: "";
+}
+
+.arrival__cushion span {
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  width: 28px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #30281e, #625139 70%);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.arrival[data-stage="hall"] .arrival__cushion {
+  transform: translate(-50%, 38px) scale(0.8);
+  opacity: 0.35;
+}
+
+.arrival[data-stage="seated"] .arrival__cushion {
+  transform: translate(-50%, 0) scale(1);
+  opacity: 1;
+}
+
+.arrival__caption {
+  position: absolute;
+  top: 13%;
+  left: 50%;
+  width: min(460px, calc(100% - 48px));
+  transform: translateX(-50%);
+  text-align: center;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+}
+
+.arrival__caption > span {
+  color: var(--gold-bright);
+  font-family: var(--serif);
+  font-size: 30px;
+  letter-spacing: 0.35em;
+  text-indent: 0.35em;
+}
+
+.arrival__caption p {
+  margin: 13px 0 0;
+  color: rgba(240, 234, 220, 0.72);
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  line-height: 1.8;
+}
+
 /* Dialogs */
 .panel {
   position: fixed;
@@ -809,6 +945,109 @@ svg {
 .panel-action:hover {
   border-color: var(--gold);
   background: rgba(219, 194, 142, 0.18);
+}
+
+.panel--ambience {
+  width: min(510px, calc(100% - 36px));
+}
+
+.ambience-list {
+  display: grid;
+  gap: 10px;
+  margin: 26px 0 20px;
+}
+
+.ambience-channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 15px 16px;
+  border: 1px solid rgba(240, 234, 220, 0.1);
+  border-radius: 10px;
+  background: rgba(240, 234, 220, 0.025);
+  text-align: left;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.ambience-channel:hover {
+  border-color: rgba(219, 194, 142, 0.32);
+  background: rgba(219, 194, 142, 0.05);
+}
+
+.ambience-channel[aria-pressed="true"] {
+  border-color: rgba(219, 194, 142, 0.24);
+  background: rgba(219, 194, 142, 0.065);
+}
+
+.ambience-channel__name {
+  color: var(--paper-soft);
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: 0.13em;
+}
+
+.ambience-channel__name small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.ambience-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 21px;
+  margin-left: 16px;
+  border: 1px solid rgba(240, 234, 220, 0.24);
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.2);
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.ambience-switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--muted);
+  content: "";
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.ambience-channel[aria-pressed="true"] .ambience-switch {
+  border-color: rgba(219, 194, 142, 0.55);
+  background: rgba(219, 194, 142, 0.16);
+}
+
+.ambience-channel[aria-pressed="true"] .ambience-switch::after {
+  transform: translateX(17px);
+  background: var(--gold-bright);
+}
+
+.bell-button {
+  width: 100%;
+}
+
+.bell-button:disabled {
+  opacity: 0.65;
+}
+
+.bell-button.is-ringing {
+  animation: bell-ring 850ms ease-out;
+}
+
+.panel--ambience .sound-reminder {
+  min-height: 14px;
+}
+
+.panel--ambience .privacy-note {
+  margin-top: 16px;
 }
 
 .panel--meditation,
@@ -960,14 +1199,43 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
+.panel--beads {
+  width: min(640px, calc(100% - 36px));
+}
+
+.bead-instruction {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
 .beads-practice {
+  --bead-radius: 162px;
   position: relative;
   display: grid;
   place-items: center;
-  width: 304px;
+  width: 360px;
   max-width: 100%;
   aspect-ratio: 1;
-  margin: 20px auto 12px;
+  margin: 16px auto 38px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.beads-practice.is-dragging {
+  cursor: grabbing;
+}
+
+.mala-string {
+  position: absolute;
+  inset: 17px;
+  border: 2px solid rgba(67, 42, 26, 0.9);
+  border-radius: 50%;
+  box-shadow: 0 1px 1px rgba(255, 223, 165, 0.12), inset 0 1px 2px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
 }
 
 .beads-orbit {
@@ -975,41 +1243,92 @@ svg {
   position: absolute;
   inset: 0;
   border-radius: 50%;
+  pointer-events: none;
 }
 
 .beads-orbit::before {
   position: absolute;
-  inset: 13px;
+  inset: 16px;
   border-radius: 50%;
   background: conic-gradient(var(--gold) calc(var(--progress) * 1%), rgba(219, 194, 142, 0.06) 0);
   content: "";
-  opacity: 0.28;
-  -webkit-mask: radial-gradient(transparent 68%, #000 69%, #000 70%, transparent 71%);
-  mask: radial-gradient(transparent 68%, #000 69%, #000 70%, transparent 71%);
+  opacity: 0.38;
+  -webkit-mask: radial-gradient(transparent 94%, #000 95%, #000 97%, transparent 98%);
+  mask: radial-gradient(transparent 94%, #000 95%, #000 97%, transparent 98%);
 }
 
 .bead {
+  --bead-scale: 1;
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 5px;
-  height: 5px;
-  margin: -2.5px;
-  transform: rotate(calc(var(--i) * 3.333333deg)) translateY(-137px);
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  transform: rotate(var(--angle)) translateY(calc(0px - var(--bead-radius))) rotate(var(--counter-angle)) scale(var(--bead-scale));
+  border: 1px solid rgba(224, 183, 119, 0.24);
   border-radius: 50%;
-  background: #82775e;
-  box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.15);
-  transition: background 160ms ease, box-shadow 160ms ease;
+  background:
+    radial-gradient(circle at 29% 22%, rgba(255, 244, 213, 0.9) 0, rgba(255, 226, 174, 0.25) 15%, transparent 34%),
+    radial-gradient(circle at 68% 80%, rgba(0, 0, 0, 0.68), transparent 62%),
+    url("https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=seamless%20close-up%20natural%20dark%20sandalwood%20grain%20texture%2C%20polished%20aged%20wood%20for%20Buddhist%20prayer%20beads%2C%20fine%20pores%20and%20subtle%20chestnut%20brown%20grain%2C%20photorealistic%20material%20texture%2C%20uniform%20soft%20lighting%2C%20no%20objects%2C%20no%20text%2C%20no%20logos&image_size=square"),
+    #765035;
+  background-position: center;
+  background-size: 100% 100%, 100% 100%, 42px 42px, auto;
+  box-shadow: inset -1px -2px 3px rgba(0, 0, 0, 0.52), inset 1px 1px 2px rgba(255, 232, 184, 0.18), 1px 3px 4px rgba(0, 0, 0, 0.5);
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 160ms ease, box-shadow 160ms ease;
+  pointer-events: none;
 }
 
 .bead.is-passed {
-  background: var(--gold);
+  filter: brightness(1.1) saturate(1.08);
 }
 
 .bead.is-current {
-  background: var(--gold-bright);
-  box-shadow: 0 0 0 4px rgba(219, 194, 142, 0.16), 0 0 12px rgba(240, 217, 167, 0.5);
+  --bead-scale: 1.32;
+  z-index: 2;
+  filter: brightness(1.24) saturate(1.12);
+  box-shadow: inset -1px -2px 3px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(219, 194, 142, 0.13), 0 3px 12px rgba(240, 197, 116, 0.42);
 }
+
+.mala-tassel {
+  position: absolute;
+  bottom: -43px;
+  left: 50%;
+  width: 36px;
+  height: 48px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.mala-tassel span {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 45% 45% 55% 55%;
+  background: linear-gradient(135deg, #a67d48, #4c301d 70%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.mala-tassel i {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 2px;
+  height: 35px;
+  transform-origin: top center;
+  border-radius: 2px;
+  background: linear-gradient(#745033, #2c2018);
+}
+
+.mala-tassel i:nth-of-type(1) { transform: rotate(17deg); }
+.mala-tassel i:nth-of-type(2) { transform: rotate(8deg); }
+.mala-tassel i:nth-of-type(3) { transform: rotate(0); }
+.mala-tassel i:nth-of-type(4) { transform: rotate(-8deg); }
+.mala-tassel i:nth-of-type(5) { transform: rotate(-17deg); }
 
 .beads-center {
   display: grid;
@@ -1139,6 +1458,11 @@ svg {
 @keyframes strike-ripple {
   0% { transform: translate(-50%, -50%) scale(0.65); opacity: 0.65; }
   100% { transform: translate(-50%, -50%) scale(1.55); opacity: 0; }
+}
+
+@keyframes bell-ring {
+  0% { box-shadow: 0 0 0 0 rgba(219, 194, 142, 0.32); }
+  100% { box-shadow: 0 0 0 22px rgba(219, 194, 142, 0); }
 }
 
 @media (max-width: 900px) {
@@ -1335,6 +1659,24 @@ svg {
     font-size: 25px;
   }
 
+  .arrival__caption {
+    top: 16%;
+  }
+
+  .arrival__caption > span {
+    font-size: 25px;
+  }
+
+  .arrival__cushion {
+    bottom: 11%;
+    width: 156px;
+    height: 64px;
+  }
+
+  .ambience-channel {
+    padding: 13px;
+  }
+
   .about-principles {
     grid-template-columns: 1fr;
     gap: 18px;
@@ -1358,11 +1700,15 @@ svg {
   }
 
   .beads-practice {
+    --bead-radius: 123px;
     width: 276px;
+    margin-bottom: 34px;
   }
 
   .bead {
-    transform: rotate(calc(var(--i) * 3.333333deg)) translateY(-123px);
+    width: 9px;
+    height: 9px;
+    margin: -4.5px;
   }
 }
 
@@ -1401,12 +1747,16 @@ svg {
   }
 
   .beads-practice {
+    --bead-radius: 110px;
     width: 250px;
     margin-top: 8px;
+    margin-bottom: 30px;
   }
 
   .bead {
-    transform: rotate(calc(var(--i) * 3.333333deg)) translateY(-110px);
+    width: 8px;
+    height: 8px;
+    margin: -4px;
   }
 }
 
@@ -1423,5 +1773,9 @@ svg {
 
   .scene__image {
     transform: scale(1.04);
+  }
+
+  .arrival {
+    display: none;
   }
 }

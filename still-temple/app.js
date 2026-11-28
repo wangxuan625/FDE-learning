@@ -11,6 +11,12 @@
   const toast = $("#toast");
   const soundToggle = $("#sound-toggle");
   const soundLabel = $("#sound-label");
+  const ambienceStatus = $("#ambience-status");
+  const templeBell = $("#temple-bell");
+  const enterButton = $("#enter-temple");
+  const arrival = $("#arrival");
+  const arrivalStep = $("#arrival-step");
+  const arrivalCopy = $("#arrival-copy");
   const gestureFeedback = $("#gesture-feedback");
   const gestureText = $("#gesture-text");
   const meditationDialog = $("#meditation-dialog");
@@ -23,12 +29,16 @@
   const woodfishCount = $("#woodfish-count");
   const woodfishSoundReminder = $("#woodfish-sound-reminder");
   const beadsOrbit = $("#beads-orbit");
+  const beadsPractice = $("#beads-practice");
   const beadCount = $("#bead-count");
   const beadMessage = $("#bead-message");
   const beadNext = $("#bead-next");
   const beadsReset = $("#beads-reset");
   const storageKey = "still-temple.beads.v1";
   const meditationDuration = 15;
+  const ambienceNames = { wind: "松风", stream: "溪流", birds: "鸟鸣" };
+  const ambienceSettings = { wind: true, stream: true, birds: true };
+  const ambienceChannels = new Map();
 
   let toastTimer;
   let gestureTimer;
@@ -40,6 +50,9 @@
   let meditationTimer;
   let meditationEndAt = 0;
   let meditationRemaining = meditationDuration;
+  let birdTimer;
+  let bellTimer;
+  let arrivalActive = false;
 
   function showToast(message) {
     window.clearTimeout(toastTimer);
@@ -119,6 +132,155 @@
     return true;
   }
 
+  function createNoiseBuffer(seconds, softened = false) {
+    const length = Math.ceil(audioContext.sampleRate * seconds);
+    const buffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
+    const data = buffer.getChannelData(0);
+    let previous = 0;
+
+    for (let index = 0; index < length; index += 1) {
+      const white = Math.random() * 2 - 1;
+      if (softened) {
+        previous = (previous + white * 0.018) / 1.018;
+        data[index] = previous * 3.4;
+      } else {
+        data[index] = white * 0.55;
+      }
+    }
+    return buffer;
+  }
+
+  function trackAmbientSource(name, source) {
+    const channel = ambienceChannels.get(name);
+    if (!channel) return;
+    channel.sources.add(source);
+    source.onended = () => channel.sources.delete(source);
+  }
+
+  function playBirdCall() {
+    const channel = ambienceChannels.get("birds");
+    if (!soundEnabled || !channel) return;
+
+    const now = audioContext.currentTime + 0.02;
+    const baseFrequency = 1800 + Math.random() * 900;
+    const panner = typeof audioContext.createStereoPanner === "function" ? audioContext.createStereoPanner() : null;
+    if (panner) {
+      panner.pan.value = Math.random() * 1.4 - 0.7;
+      panner.connect(channel.output);
+    }
+
+    const notes = 2 + Math.floor(Math.random() * 2);
+    for (let index = 0; index < notes; index += 1) {
+      const startAt = now + index * 0.2;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const frequency = baseFrequency * (1 + index * 0.06);
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, startAt);
+      oscillator.frequency.exponentialRampToValueAtTime(frequency * 1.24, startAt + 0.055);
+      oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.88, startAt + 0.17);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.055, startAt + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.18);
+      oscillator.connect(gain).connect(panner || channel.output);
+      trackAmbientSource("birds", oscillator);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + 0.2);
+    }
+  }
+
+  function scheduleBirds(delay = 6500 + Math.random() * 6500) {
+    window.clearTimeout(birdTimer);
+    if (!soundEnabled || !ambienceSettings.birds) return;
+    birdTimer = window.setTimeout(() => {
+      playBirdCall();
+      scheduleBirds();
+    }, delay);
+  }
+
+  function startAmbientChannel(name) {
+    if (!soundEnabled || !ambienceSettings[name] || !audioContext || ambienceChannels.has(name)) return;
+
+    const now = audioContext.currentTime;
+    const output = audioContext.createGain();
+    output.gain.setValueAtTime(0, now);
+    output.connect(masterGain);
+    ambienceChannels.set(name, { output, sources: new Set() });
+
+    if (name === "birds") {
+      output.gain.linearRampToValueAtTime(1, now + 0.3);
+      scheduleBirds(1400 + Math.random() * 1800);
+      return;
+    }
+
+    const noise = audioContext.createBufferSource();
+    const highPass = audioContext.createBiquadFilter();
+    const lowPass = audioContext.createBiquadFilter();
+    const breeze = audioContext.createOscillator();
+    const breezeDepth = audioContext.createGain();
+    const isWind = name === "wind";
+    const level = isWind ? 0.17 : 0.13;
+
+    noise.buffer = createNoiseBuffer(4, isWind);
+    noise.loop = true;
+    highPass.type = "highpass";
+    highPass.frequency.value = isWind ? 75 : 340;
+    lowPass.type = "lowpass";
+    lowPass.frequency.value = isWind ? 760 : 3200;
+    lowPass.Q.value = 0.45;
+    noise.connect(highPass).connect(lowPass).connect(output);
+
+    breeze.type = "sine";
+    breeze.frequency.value = isWind ? 0.075 : 0.18;
+    breezeDepth.gain.value = isWind ? 0.035 : 0.022;
+    breeze.connect(breezeDepth).connect(output.gain);
+
+    output.gain.linearRampToValueAtTime(level, now + 1.2);
+    trackAmbientSource(name, noise);
+    trackAmbientSource(name, breeze);
+    noise.start(now);
+    breeze.start(now + 0.8);
+  }
+
+  function stopAmbientChannel(name, immediate = false) {
+    if (name === "birds") window.clearTimeout(birdTimer);
+    const channel = ambienceChannels.get(name);
+    if (!channel) return;
+
+    ambienceChannels.delete(name);
+    const now = audioContext.currentTime;
+    const stopAt = now + (immediate ? 0 : 0.18);
+    channel.output.gain.cancelScheduledValues(now);
+    channel.output.gain.setValueAtTime(immediate ? 0 : channel.output.gain.value, now);
+    if (!immediate) channel.output.gain.linearRampToValueAtTime(0, stopAt);
+    channel.sources.forEach((source) => {
+      try {
+        source.stop(stopAt);
+      } catch {
+        // A completed bird note needs no further cleanup.
+      }
+    });
+    window.setTimeout(() => channel.output.disconnect(), immediate ? 0 : 250);
+  }
+
+  function startSoundscape() {
+    Object.keys(ambienceSettings).forEach((name) => startAmbientChannel(name));
+  }
+
+  function stopSoundscape() {
+    Object.keys(ambienceSettings).forEach((name) => stopAmbientChannel(name, true));
+  }
+
+  function updateAmbienceStatus() {
+    if (!soundEnabled) {
+      ambienceStatus.textContent = "声音尚未开启，点选声音或远钟即可听见。";
+      return;
+    }
+
+    const selected = Object.keys(ambienceSettings).filter((name) => ambienceSettings[name]).map((name) => ambienceNames[name]);
+    ambienceStatus.textContent = selected.length ? `${selected.join("、")}，正在山间回响。` : "环境声已关闭，仍可敲一声远钟。";
+  }
+
   function setSound(enabled, announce = true) {
     if (enabled && !ensureAudio()) {
       showToast("当前浏览器暂不支持声音，仍可静修。 ");
@@ -136,11 +298,118 @@
       masterGain.gain.setValueAtTime(enabled ? 0.52 : 0, audioContext.currentTime);
     }
 
-    if (announce) showToast(enabled ? "声音已开启。" : "已回到静音。 ");
+    if (enabled) startSoundscape();
+    else stopSoundscape();
+    updateAmbienceStatus();
+
+    if (announce) showToast(enabled ? "声音已开启，松风与溪水渐起。" : "已回到静音。 ");
     return true;
   }
 
   soundToggle.addEventListener("click", () => setSound(!soundEnabled));
+
+  $$('[data-ambience]').forEach((button) => {
+    button.addEventListener("click", () => {
+      const name = button.dataset.ambience;
+      const enabled = !ambienceSettings[name];
+      if (enabled && !soundEnabled && !setSound(true, false)) return;
+
+      ambienceSettings[name] = enabled;
+      button.setAttribute("aria-pressed", String(enabled));
+      button.setAttribute("aria-label", `${enabled ? "关闭" : "开启"}${ambienceNames[name]}`);
+      if (enabled) startAmbientChannel(name);
+      else stopAmbientChannel(name);
+      updateAmbienceStatus();
+      showToast(`${ambienceNames[name]}已${enabled ? "开启" : "关闭"}。`);
+    });
+  });
+
+  function playDistantBell() {
+    if (!soundEnabled && !setSound(true, false)) return false;
+    if (!audioContext || !masterGain) return false;
+
+    const now = audioContext.currentTime;
+    const fundamental = 146.83;
+    const partials = [
+      { ratio: 1, level: 0.22, duration: 5.8 },
+      { ratio: 2.01, level: 0.12, duration: 4.9 },
+      { ratio: 2.73, level: 0.07, duration: 3.8 },
+      { ratio: 3.91, level: 0.035, duration: 2.8 },
+      { ratio: 5.12, level: 0.018, duration: 1.8 },
+    ];
+
+    partials.forEach(({ ratio, level, duration }) => {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = fundamental * ratio;
+      oscillator.detune.value = Math.random() * 1.2 - 0.6;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(level, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      oscillator.connect(gain).connect(masterGain);
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.02);
+    });
+    return true;
+  }
+
+  templeBell.addEventListener("click", () => {
+    if (!playDistantBell()) return;
+    window.clearTimeout(bellTimer);
+    templeBell.disabled = true;
+    templeBell.classList.remove("is-ringing");
+    void templeBell.offsetWidth;
+    templeBell.classList.add("is-ringing");
+    ambienceStatus.textContent = "远钟一声，余音慢慢散入山林。";
+    bellTimer = window.setTimeout(() => {
+      templeBell.disabled = false;
+      templeBell.classList.remove("is-ringing");
+      updateAmbienceStatus();
+    }, 1400);
+  });
+
+  const arrivalStages = {
+    path: { step: "入山", copy: "沿着石径，把喧嚣留在身后。" },
+    hall: { step: "入室", copy: "跨过木门，灯火与松风都在。" },
+    seated: { step: "入座", copy: "放松肩膀，安然坐在当下。" },
+  };
+
+  function setArrivalStage(name) {
+    arrival.dataset.stage = name;
+    arrivalStep.textContent = arrivalStages[name].step;
+    arrivalCopy.textContent = arrivalStages[name].copy;
+  }
+
+  function beginArrival() {
+    if (arrivalActive) return;
+    if (reducedMotion.matches) {
+      openDialog("meditation-dialog");
+      return;
+    }
+
+    arrivalActive = true;
+    enterButton.disabled = true;
+    setArrivalStage("path");
+    temple.classList.add("is-entering");
+    arrival.classList.add("is-active");
+
+    window.setTimeout(() => setArrivalStage("hall"), 900);
+    window.setTimeout(() => setArrivalStage("seated"), 1900);
+    window.setTimeout(() => {
+      if (soundEnabled) playDistantBell();
+      openDialog("meditation-dialog");
+      arrival.classList.remove("is-active");
+      temple.classList.remove("is-entering");
+      enterButton.disabled = false;
+      arrivalActive = false;
+      window.setTimeout(() => {
+        if (!arrivalActive) setArrivalStage("path");
+      }, 650);
+    }, 3000);
+  }
+
+  enterButton.addEventListener("click", beginArrival);
 
   function playWoodenFish() {
     if (!soundEnabled && !setSound(true, false)) return;
@@ -325,8 +594,10 @@
 
   for (let index = 0; index < 108; index += 1) {
     const bead = document.createElement("span");
+    const angle = index * (360 / 108);
     bead.className = "bead";
-    bead.style.setProperty("--i", String(index));
+    bead.style.setProperty("--angle", `${angle}deg`);
+    bead.style.setProperty("--counter-angle", `${-angle}deg`);
     beadsOrbit.appendChild(bead);
   }
 
@@ -344,12 +615,84 @@
     });
   }
 
-  beadNext.addEventListener("click", () => {
-    beadTotal = beadTotal === 108 ? 1 : beadTotal + 1;
+  function playBeadFeedback() {
+    if (window.matchMedia("(pointer: coarse)").matches && navigator.vibrate) {
+      navigator.vibrate(6);
+    }
+    if (!soundEnabled || !audioContext || !masterGain) return;
+
+    const now = audioContext.currentTime;
+    const tick = audioContext.createOscillator();
+    const tickGain = audioContext.createGain();
+    tick.type = "triangle";
+    tick.frequency.setValueAtTime(920, now);
+    tick.frequency.exponentialRampToValueAtTime(610, now + 0.045);
+    tickGain.gain.setValueAtTime(0.09, now);
+    tickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    tick.connect(tickGain).connect(masterGain);
+    tick.start(now);
+    tick.stop(now + 0.06);
+  }
+
+  function advanceBead(allowRestart = true) {
+    if (beadTotal === 108) {
+      if (!allowRestart) return false;
+      beadTotal = 0;
+    }
+
+    beadTotal += 1;
     saveBeadTotal();
     renderBeads();
-    if (beadTotal === 108) showToast("一百零八粒，一轮圆满。 ");
+    playBeadFeedback();
+    if (beadTotal === 108) showToast("一百零八粒，一轮圆满。");
+    return true;
+  }
+
+  beadNext.addEventListener("click", () => advanceBead());
+
+  let beadDrag;
+
+  function getBeadAngle(event) {
+    const bounds = beadsPractice.getBoundingClientRect();
+    return Math.atan2(event.clientY - bounds.top - bounds.height / 2, event.clientX - bounds.left - bounds.width / 2) * (180 / Math.PI);
+  }
+
+  beadsPractice.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    beadDrag = { pointerId: event.pointerId, lastAngle: getBeadAngle(event), distance: 0 };
+    beadsPractice.setPointerCapture(event.pointerId);
+    beadsPractice.classList.add("is-dragging");
   });
+
+  beadsPractice.addEventListener("pointermove", (event) => {
+    if (!beadDrag || beadDrag.pointerId !== event.pointerId) return;
+
+    const angle = getBeadAngle(event);
+    let delta = angle - beadDrag.lastAngle;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    beadDrag.lastAngle = angle;
+    beadDrag.distance += Math.abs(delta);
+
+    const steps = Math.floor(beadDrag.distance / 8);
+    if (steps > 0) {
+      for (let index = 0; index < steps; index += 1) {
+        if (!advanceBead(false)) break;
+      }
+      beadDrag.distance %= 8;
+    }
+  });
+
+  function stopBeadDrag(event) {
+    if (!beadDrag || beadDrag.pointerId !== event.pointerId) return;
+    if (beadsPractice.hasPointerCapture(event.pointerId)) beadsPractice.releasePointerCapture(event.pointerId);
+    beadDrag = undefined;
+    beadsPractice.classList.remove("is-dragging");
+  }
+
+  beadsPractice.addEventListener("pointerup", stopBeadDrag);
+  beadsPractice.addEventListener("pointercancel", stopBeadDrag);
 
   beadsReset.addEventListener("click", () => {
     beadTotal = 0;
