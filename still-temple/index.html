@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#16241f">
+    <meta name="description" content="山隐是一处安放在浏览器里的安静角落。听一声木鱼，数一粒念珠，给自己一分钟宁静。">
+    <title>山隐 STILL TEMPLE — 把此刻，还给宁静</title>
+    <link rel="preconnect" href="https://trae-api-cn.mchost.guru">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#practice-tools">跳至静修工具</a>
+
+    <main class="temple" id="temple">
+      <div class="scene" aria-hidden="true">
+        <img
+          class="scene__image"
+          id="scene-image"
+          src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=photorealistic%20cinematic%20wide%20view%20of%20a%20secluded%20Korean%20mountain%20temple%20at%20blue%20hour%2C%20traditional%20curved%20tile%20roofs%20and%20dark%20wooden%20hall%2C%20ancient%20pine%20forest%2C%20soft%20mist%20drifting%20over%20a%20stone%20path%2C%20warm%20amber%20lanterns%20glowing%20inside%20the%20temple%2C%20deep%20desaturated%20forest%20green%20and%20warm%20ivory%20palette%2C%20quiet%20meditative%20atmosphere%2C%20subtle%20film%20grain%2C%20generous%20dark%20negative%20space%20in%20the%20center%20for%20a%20minimal%20interface%2C%20no%20people%2C%20no%20text%2C%20no%20logos&image_size=landscape_16_9"
+          alt=""
+          fetchpriority="high"
+        >
+        <div class="scene__shade"></div>
+        <div class="mist mist--one"></div>
+        <div class="mist mist--two"></div>
+        <div class="grain"></div>
+      </div>
+
+      <header class="topbar">
+        <div class="brand" aria-label="山隐 STILL TEMPLE">
+          <svg class="brand__mark" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <circle cx="22" cy="22" r="19.5" stroke="currentColor" stroke-opacity=".45"/>
+            <path d="M8 28.5 17.4 17l6.2 7.2 4.1-4.8L36 28.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13 31.5h18" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+          </svg>
+          <span class="brand__name">山隐<span>STILL TEMPLE</span></span>
+        </div>
+
+        <div class="topbar__status" aria-label="山隐静室开放中">
+          <span class="status-dot"></span>
+          静室常开 · 不必言语
+        </div>
+
+        <nav class="topbar__nav" aria-label="网站工具">
+          <button class="text-button" type="button" data-open="about-dialog">关于山隐</button>
+          <span class="nav-divider" aria-hidden="true"></span>
+          <button class="sound-button" id="sound-toggle" type="button" aria-pressed="false" aria-label="开启声音">
+            <svg class="sound-icon sound-icon--off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <svg class="sound-icon sound-icon--on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M15 9.5a4 4 0 0 1 0 5m2.5-8a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <span id="sound-label">开启声音</span>
+          </button>
+        </nav>
+      </header>
+
+      <section class="intro" aria-labelledby="hero-title">
+        <p class="eyebrow"><span></span> 一处不必抵达的山寺</p>
+        <h1 id="hero-title">把此刻，<br>还给宁静。</h1>
+        <p class="intro__copy">无需远行，也无需言语。<br>听一声木鱼，数一粒念珠，安坐片刻。</p>
+        <button class="enter-button" type="button" data-open="meditation-dialog">
+          <span>入山静坐</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <p class="entry-note">无需登录 · 无需下载 · 只需一分钟</p>
+      </section>
+
+      <p class="side-poem" aria-hidden="true">山不言，水不语，万物自有回声</p>
+
+      <div class="gesture-feedback" id="gesture-feedback" aria-hidden="true">
+        <span class="gesture-feedback__ring"></span>
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 38V20m0 0-8 8m8-8 8 8M15 17l9-9 9 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p id="gesture-text">愿此刻，心无挂碍。</p>
+      </div>
+
+      <footer class="bottom-ui">
+        <div class="scene-meta">
+          <span class="status-dot"></span>
+          <span>此刻 · 与自己同在</span>
+        </div>
+
+        <section class="tools-wrap" id="practice-tools" tabindex="-1" aria-label="静修工具">
+          <p class="tools-title">选择一种方式，安住当下</p>
+          <div class="tools">
+            <button class="tool" type="button" data-gesture="greet" aria-label="合十，快捷键 1">
+              <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M14 23V8m0 0-5 7m5-7 5 7M9 12l-3 5 4 6m9-11 3 5-4 6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>合十</span><kbd>1</kbd>
+            </button>
+            <button class="tool" type="button" data-gesture="bow" aria-label="礼拜，快捷键 2">
+              <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <circle cx="14" cy="7" r="2.5" stroke="currentColor" stroke-width="1.25"/>
+                <path d="m13 11-3 6 5 2 3 5m-8-7-4 5m4-11 6 3 4-1" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>礼拜</span><kbd>2</kbd>
+            </button>
+            <button class="tool" type="button" data-open="woodfish-dialog" aria-label="木鱼，快捷键 3">
+              <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M5 16c0-5 3.7-9 9-9s9 4 9 9-3.7 7-9 7-9-2-9-7Z" stroke="currentColor" stroke-width="1.25"/>
+                <path d="M9 12c2-2 8-2 10 0m-5-5v5m-3 5h6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+              </svg>
+              <span>木鱼</span><kbd>3</kbd>
+            </button>
+            <button class="tool" type="button" data-open="beads-dialog" aria-label="念珠，快捷键 4">
+              <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <circle cx="14" cy="13" r="8" stroke="currentColor" stroke-width="1.25" stroke-dasharray="1.2 2.8" stroke-linecap="round"/>
+                <path d="M14 21v4m-2-2h4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+              </svg>
+              <span>念珠</span><kbd>4</kbd>
+            </button>
+          </div>
+        </section>
+
+        <div class="local-time">
+          <time id="local-time">--:--</time>
+          <span>山中时间</span>
+        </div>
+      </footer>
+
+      <div class="scene-status" id="scene-status" role="status">正在入山</div>
+      <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    </main>
+
+    <dialog class="panel panel--about" id="about-dialog" aria-labelledby="about-title">
+      <button class="dialog-close" type="button" data-close aria-label="关闭关于山隐">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <p class="panel__eyebrow">ABOUT STILL TEMPLE</p>
+      <h2 id="about-title">山中无事，<br>人间可亲。</h2>
+      <p class="panel__lead">山隐是一处安放在浏览器里的安静角落。这里没有消息、任务，也没有需要赶上的进度。</p>
+      <div class="about-principles">
+        <div><span>01</span><h3>不必抵达</h3><p>打开页面，便是山门。无需账号，也无需下载。</p></div>
+        <div><span>02</span><h3>不必言语</h3><p>合十、礼拜、轻敲木鱼，让注意力回到自己。</p></div>
+        <div><span>03</span><h3>不必圆满</h3><p>念珠可以停下，静坐可以随时离开。此刻已经足够。</p></div>
+      </div>
+      <p class="privacy-note">你的念珠进度只保存在当前浏览器中。声音由浏览器即时生成，不加载外部音频。</p>
+      <p class="original-note">以在线寺庙为灵感，场景、文字与交互均为独立创作。</p>
+    </dialog>
+
+    <dialog class="panel panel--meditation" id="meditation-dialog" aria-labelledby="meditation-title">
+      <button class="dialog-close" type="button" data-close aria-label="结束并关闭静坐">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <p class="panel__eyebrow">A MINUTE OF STILLNESS</p>
+      <h2 id="meditation-title">把一分钟，留给自己</h2>
+      <div class="breath-visual" id="breath-visual" data-phase="ready">
+        <div class="breath-visual__halo"></div>
+        <div class="breath-visual__core">
+          <span id="breath-phase">准备好了吗？</span>
+          <time id="breath-count">1:00</time>
+        </div>
+      </div>
+      <p class="meditation-guide" id="meditation-guide">放松肩膀，轻轻跟随光圈呼吸。</p>
+      <button class="panel-action" id="meditation-start" type="button">开始静坐</button>
+      <p class="rhythm-note">吸气 4 秒 · 停驻 2 秒 · 呼气 6 秒</p>
+    </dialog>
+
+    <dialog class="panel panel--woodfish" id="woodfish-dialog" aria-labelledby="woodfish-title">
+      <button class="dialog-close" type="button" data-close aria-label="收好木鱼并关闭">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <p class="panel__eyebrow">ONE SOUND, ONE BREATH</p>
+      <h2 id="woodfish-title">一声，一念。</h2>
+      <p class="panel__lead">不必急切，轻轻敲响，再听它慢慢散去。</p>
+      <button class="woodfish-striker" id="woodfish-striker" type="button" aria-label="轻敲木鱼">
+        <span class="strike-ripple" aria-hidden="true"></span>
+        <svg viewBox="0 0 260 220" fill="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="wood-gradient" cx="0" cy="0" r="1" gradientTransform="translate(100 72) rotate(54) scale(165 190)">
+              <stop stop-color="#987044"/>
+              <stop offset=".52" stop-color="#62452d"/>
+              <stop offset="1" stop-color="#2b241d"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="130" cy="184" rx="88" ry="14" fill="#07110d" fill-opacity=".32"/>
+          <path d="M44 123c0-60 35-98 86-98s86 38 86 98c0 47-33 69-86 69s-86-22-86-69Z" fill="url(#wood-gradient)" stroke="#c2a774" stroke-opacity=".35" stroke-width="1.5"/>
+          <path d="M73 94c23-25 91-25 114 0M130 26v54M96 151h68" stroke="#ddc18a" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+          <path d="M65 131c17 14 35 19 51 20m79-20c-17 14-35 19-51 20" stroke="#1d1813" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="130" cy="150" rx="16" ry="7" fill="#17130f" fill-opacity=".8"/>
+        </svg>
+        <span class="strike-hint">轻敲木鱼</span>
+      </button>
+      <p class="woodfish-count"><output id="woodfish-count">0</output> 次轻敲</p>
+      <p class="sound-reminder" id="woodfish-sound-reminder">轻敲时将自动开启声音</p>
+    </dialog>
+
+    <dialog class="panel panel--beads" id="beads-dialog" aria-labelledby="beads-title">
+      <button class="dialog-close" type="button" data-close aria-label="收好念珠并关闭">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <p class="panel__eyebrow">ONE HUNDRED & EIGHT</p>
+      <h2 id="beads-title">一百零八，慢慢回到一。</h2>
+      <div class="beads-practice">
+        <div class="beads-orbit" id="beads-orbit" aria-hidden="true"></div>
+        <div class="beads-center">
+          <output id="bead-count" aria-live="polite">0</output>
+          <span>/ 108</span>
+          <small id="bead-message">一念一粒，不急不赶</small>
+        </div>
+      </div>
+      <div class="bead-actions">
+        <button class="panel-action" id="bead-next" type="button">拨动一粒</button>
+        <button class="reset-button" id="beads-reset" type="button">重新持珠</button>
+      </div>
+      <p class="privacy-note">进度仅保存在这台设备的当前浏览器中。</p>
+    </dialog>
+  </body>
+</html>
