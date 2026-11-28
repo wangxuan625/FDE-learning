@@ -25,6 +25,31 @@
   const breathCount = $("#breath-count");
   const meditationGuide = $("#meditation-guide");
   const meditationStart = $("#meditation-start");
+  const meditationTitle = $("#meditation-title");
+  const meditationDeity = $("#meditation-deity");
+  const meditationDeityImage = $("#meditation-deity-image");
+  const meditationDeityName = $("#meditation-deity-name");
+  const meditationDeityTemple = $("#meditation-deity-temple");
+  const wishDialog = $("#wish-dialog");
+  const wishSelectStep = $("#wish-select-step");
+  const deityGrid = $("#deity-grid");
+  const wishForm = $("#wish-form");
+  const wishSelectedImage = $("#wish-selected-image");
+  const wishSelectedTemple = $("#wish-selected-temple");
+  const wishSelectedName = $("#wish-selected-name");
+  const wishSelectedDescription = $("#wish-selected-description");
+  const wishPrompts = $("#wish-prompts");
+  const wishText = $("#wish-text");
+  const wishResult = $("#wish-result");
+  const wishResultTitle = $("#wish-result-title");
+  const wishBlessing = $("#wish-blessing");
+  const fortuneCylinder = $("#fortune-cylinder");
+  const drawnLot = $("#drawn-lot");
+  const lotGrade = $("#lot-grade");
+  const lotTitle = $("#lot-title");
+  const lotPoem = $("#lot-poem");
+  const lotReading = $("#lot-reading");
+  const drawLot = $("#draw-lot");
   const woodfishStriker = $("#woodfish-striker");
   const woodfishCount = $("#woodfish-count");
   const woodfishSoundReminder = $("#woodfish-sound-reminder");
@@ -53,6 +78,8 @@
   let birdTimer;
   let bellTimer;
   let arrivalActive = false;
+  let selectedDeity;
+  let lotTimer;
 
   function showToast(message) {
     window.clearTimeout(toastTimer);
@@ -381,9 +408,10 @@
     arrivalCopy.textContent = arrivalStages[name].copy;
   }
 
-  function beginArrival() {
+  function beginArrival(deity = null) {
     if (arrivalActive) return;
     if (reducedMotion.matches) {
+      if (deity) prepareDeityMeditation(deity);
       openDialog("meditation-dialog");
       return;
     }
@@ -398,6 +426,7 @@
     window.setTimeout(() => setArrivalStage("seated"), 1900);
     window.setTimeout(() => {
       if (soundEnabled) playDistantBell();
+      if (deity) prepareDeityMeditation(deity);
       openDialog("meditation-dialog");
       arrival.classList.remove("is-active");
       temple.classList.remove("is-entering");
@@ -409,7 +438,7 @@
     }, 3000);
   }
 
-  enterButton.addEventListener("click", beginArrival);
+  enterButton.addEventListener("click", () => beginArrival());
 
   function playWoodenFish() {
     if (!soundEnabled && !setSound(true, false)) return;
@@ -559,6 +588,98 @@
     meditationTimer = window.setInterval(tickMeditation, 250);
   }
 
+  function templeImage(prompt) {
+    return `https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=${encodeURIComponent(prompt)}&image_size=portrait_4_3`;
+  }
+
+  const statueArtDirection = "respectful stylized traditional Chinese temple statue illustration, muted mineral pigments and hand-painted gongbi texture, serene full figure centered in a shadowy wooden shrine, warm candlelight and subtle aged gold halo, deep forest green and aged ivory palette, no worshippers, no words, no logos";
+  const deities = [
+    {
+      id: "shakyamuni",
+      name: "释迦牟尼佛",
+      temple: "江南禅院 · 大雄宝殿",
+      dedication: "平安 · 清净 · 善念",
+      description: "以清净与觉察为愿，祈平安，也练习把纷扰轻轻放下。",
+      blessing: "愿你所念之人平安，也愿你在纷扰里保有一颗清明、柔软的心。",
+      image: templeImage(`${statueArtDirection}, Shakyamuni Buddha seated in meditation mudra, simple ochre kasaya, tranquil Jiangnan Chinese wooden main hall, restrained elegant composition`),
+      intentions: [
+        { label: "家人平安", text: "愿我所念之人平安顺遂，愿我以清明之心面对生活。" },
+        { label: "内心安定", text: "愿我少一点焦虑，多一点觉察，安然做好眼前的事。" },
+        { label: "常存善念", text: "愿我言语温和、行事正直，给自己和他人留一份善意。" },
+      ],
+    },
+    {
+      id: "medicine",
+      name: "药师佛",
+      temple: "东方药师殿 · 青瓦灯影",
+      dedication: "健康 · 安康 · 疗愈",
+      description: "祈身心安康；诚心之外，也记得休息、求医与照顾自己。",
+      blessing: "愿身有所养、心有所安；愿你在需要时接受照料，也有力量照顾自己。",
+      image: templeImage(`${statueArtDirection}, Medicine Buddha Bhaisajyaguru seated with a small medicine bowl, muted lapis blue robe, Chinese Medicine Buddha hall with subtle blue glazed tile accents`),
+      intentions: [
+        { label: "身心安康", text: "愿我照顾好自己的身体与情绪，累了就休息，需要帮助时坦然求助。" },
+        { label: "安心疗愈", text: "愿我安心休养，认真遵从专业医嘱，一步一步恢复力量。" },
+        { label: "家人健康", text: "愿家人饮食有节、起居有常，也愿我多些耐心陪伴与照料。" },
+      ],
+    },
+    {
+      id: "wenchang",
+      name: "文昌帝君",
+      temple: "川东文昌宫 · 书香木阁",
+      dedication: "学业 · 文思 · 仕途",
+      description: "传统文运与禄籍之神；求学业仕途，也不忘勤勉与正道。",
+      blessing: "愿你文思清明、步履端正；所求之进阶，都以勤勉与善意铺路。",
+      image: templeImage(`${statueArtDirection}, Wenchang Dijun Daoist deity of literature seated in scholarly robes and traditional official headdress, holding an unmarked scroll, Sichuan Wenchang palace inspired wooden shrine, books and brush rest`),
+      intentions: [
+        { label: "考试从容", text: "愿我复习有方、临考从容，把长久积累安稳地发挥出来。" },
+        { label: "学业精进", text: "愿我保持好奇与专注，日日有所学，步步有所进。" },
+        { label: "仕途正念", text: "愿我在事业与仕途中守住正直，以能力和担当迎接新的机会。" },
+      ],
+    },
+    {
+      id: "songzi",
+      name: "送子观音",
+      temple: "海岛观音院 · 潮音薄雾",
+      dedication: "子嗣 · 家庭 · 慈护",
+      description: "观世音菩萨在民间信仰中的慈护形象，寄托对家庭与新生命的期盼。",
+      blessing: "愿你被温柔照拂，也愿家中的每一份等待都被理解与珍惜。",
+      image: templeImage(`${statueArtDirection}, Songzi Guanyin compassionate white-robed Bodhisattva holding a small swaddled infant, Zhoushan island Guanyin shrine inspired by soft sea mist, gentle and dignified`),
+      intentions: [
+        { label: "家庭圆满", text: "愿家中多些理解与陪伴，每一份期盼都被温柔接住。" },
+        { label: "慈护新生命", text: "愿新生命得到妥善照护，也愿家人彼此支持、共同承担。" },
+        { label: "温柔以待", text: "愿我在等待中照顾好自己，不焦躁，也不孤单。" },
+      ],
+    },
+    {
+      id: "yuelao",
+      name: "月下老人",
+      temple: "江南月老祠 · 红线小院",
+      dedication: "姻缘 · 和合 · 良缘",
+      description: "民间姻缘之神，以红线寓缘；祈良缘，也学习真诚与尊重。",
+      blessing: "愿你遇见真诚相待的人，也先成为懂得珍惜、懂得表达的自己。",
+      image: templeImage(`${statueArtDirection}, Yue Lao elderly Chinese folk deity with long white beard, holding a red thread spool and blank matchmaker record book, Jiangnan matchmaker shrine with subtle hanging red cords`),
+      intentions: [
+        { label: "良缘相逢", text: "愿我遇见真诚、尊重且愿意共同成长的人，也勇敢表达自己。" },
+        { label: "彼此坦诚", text: "愿我在关系里坦诚沟通，既有亲密，也保留彼此的边界。" },
+        { label: "珍惜眼前人", text: "愿我珍惜眼前缘分，用心倾听，以行动回应所爱之人。" },
+      ],
+    },
+    {
+      id: "caishen",
+      name: "财神赵公明",
+      temple: "北方财神殿 · 朱漆金瓦",
+      dedication: "财禄 · 事业 · 守信",
+      description: "道教财神之一；求财禄事业，也取守信、勤勉、取之有道之意。",
+      blessing: "愿你所劳有所得、所取皆正道；日子丰盈，心中也常有余裕。",
+      image: templeImage(`${statueArtDirection}, Zhaogongming martial Daoist wealth deity in traditional armor and official crown, holding a gold ingot and iron whip, black tiger resting beside him, northern Chinese wealth deity hall with vermilion wood`),
+      intentions: [
+        { label: "事业稳健", text: "愿我提升能力、认真做事，以可靠与担当迎接事业机会。" },
+        { label: "财禄有道", text: "愿我勤勉守信、取之有道，理性安排收支，让生活渐渐丰盈。" },
+        { label: "求职顺遂", text: "愿我准备充分、表达从容，找到能发挥所长并持续成长的位置。" },
+      ],
+    },
+  ];
+
   function resetMeditation() {
     window.clearInterval(meditationTimer);
     meditationTimer = undefined;
@@ -569,10 +690,160 @@
     breathCount.textContent = "0:15";
     meditationGuide.textContent = "放松肩膀，轻轻跟随光圈呼吸。";
     meditationStart.textContent = "开始静坐";
+    meditationTitle.textContent = "把 15 秒，留给自己";
+    meditationDialog.classList.remove("has-deity");
+    meditationDeity.hidden = true;
+  }
+
+  function prepareDeityMeditation(deity) {
+    resetMeditation();
+    meditationDialog.classList.add("has-deity");
+    meditationTitle.textContent = `在${deity.name}前，安坐片刻`;
+    meditationDeityImage.src = deity.image;
+    meditationDeityImage.alt = `${deity.name}造像插画`;
+    meditationDeityName.textContent = deity.name;
+    meditationDeityTemple.textContent = deity.temple;
+    meditationDeity.hidden = false;
+    meditationGuide.textContent = "面向造像，放下所求，只安静留住这一口呼吸。";
   }
 
   meditationStart.addEventListener("click", startMeditation);
   meditationDialog.addEventListener("close", resetMeditation);
+
+  const lots = [
+    { grade: "上吉", title: "云开见山", poem: "云开山色静，\n心定路自明。", reading: "先让心静下来，再处理眼前最清楚的一件小事。答案未必遥远，可能就在安定之后。" },
+    { grade: "中吉", title: "水到渠成", poem: "泉流不争先，\n日久自成川。", reading: "不必与他人争快。把该做的准备做好，持续而稳定的行动，比一时用力更可靠。" },
+    { grade: "小吉", title: "灯下勤耕", poem: "一盏灯下影，\n勤勉换天明。", reading: "这一签提醒你回到学习与行动。少一点揣测结果，多一点真实投入，心愿才有落脚的土壤。" },
+    { grade: "中平", title: "且慢行", poem: "山深宜缓步，\n心静见归途。", reading: "眼下适合观察，不适合仓促决定。先补足信息、照顾身体，再选择下一步。" },
+    { grade: "上吉", title: "竹报平安", poem: "翠竹承清露，\n平安置日常。", reading: "把关心化为一次问候、一顿家常饭或一段陪伴。平安不只在祝愿里，也在日常照料里。" },
+    { grade: "中吉", title: "花开有序", poem: "花开须待暖，\n好事亦循时。", reading: "每个人都有自己的时节。等待不是停住，可以继续生长，也可以允许自己暂时休息。" },
+    { grade: "小吉", title: "清风徐来", poem: "清风穿竹径，\n一念一身轻。", reading: "放下一件并不属于你的负担。分清自己能做什么、不能控制什么，心里便会多一处空地。" },
+    { grade: "中平", title: "守拙养气", poem: "守拙非停滞，\n蓄势待春雷。", reading: "暂时收敛锋芒，不代表放弃。整理资源、练好基本功，等条件成熟时再有分寸地行动。" },
+  ];
+
+  function renderDeityCards() {
+    deities.forEach((deity) => {
+      const card = document.createElement("button");
+      card.className = "deity-card";
+      card.type = "button";
+      card.setAttribute("aria-label", `向${deity.name}许愿，${deity.dedication}`);
+      card.innerHTML = `
+        <span class="deity-card__scene">
+          <img src="${deity.image}" alt="${deity.name}造像插画" loading="lazy">
+          <span class="deity-card__temple">${deity.temple}</span>
+        </span>
+        <span class="deity-card__copy"><strong>${deity.name}</strong><small>${deity.dedication}</small></span>
+      `;
+      card.addEventListener("click", () => selectDeity(deity));
+      deityGrid.appendChild(card);
+    });
+  }
+
+  function selectDeity(deity) {
+    selectedDeity = deity;
+    wishSelectedImage.src = deity.image;
+    wishSelectedImage.alt = `${deity.name}造像插画`;
+    wishSelectedTemple.textContent = deity.temple;
+    wishSelectedName.textContent = deity.name;
+    wishSelectedDescription.textContent = deity.description;
+    wishPrompts.replaceChildren();
+
+    deity.intentions.forEach((intention) => {
+      const button = document.createElement("button");
+      button.className = "wish-prompt";
+      button.type = "button";
+      button.textContent = intention.label;
+      button.addEventListener("click", () => {
+        wishText.value = intention.text;
+        wishText.focus();
+      });
+      wishPrompts.appendChild(button);
+    });
+
+    wishSelectStep.hidden = true;
+    wishResult.hidden = true;
+    wishForm.hidden = false;
+    wishText.value = "";
+    window.requestAnimationFrame(() => wishText.focus());
+  }
+
+  function resetWish() {
+    window.clearTimeout(lotTimer);
+    selectedDeity = undefined;
+    wishForm.reset();
+    wishForm.hidden = true;
+    wishResult.hidden = true;
+    wishSelectStep.hidden = false;
+    drawnLot.hidden = true;
+    fortuneCylinder.classList.remove("is-shaking");
+    fortuneCylinder.removeAttribute("aria-busy");
+    drawLot.disabled = false;
+    drawLot.textContent = "摇一支签";
+  }
+
+  $("#wish-back").addEventListener("click", () => {
+    resetWish();
+    deityGrid.querySelector("button")?.focus();
+  });
+
+  $("#wish-again").addEventListener("click", () => {
+    resetWish();
+    deityGrid.querySelector("button")?.focus();
+  });
+
+  wishDialog.addEventListener("close", resetWish);
+
+  wishForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const intention = wishText.value.trim();
+    if (!selectedDeity || !intention) {
+      showToast("写下一句心愿，再轻轻安放。 ");
+      wishText.focus();
+      return;
+    }
+
+    wishResultTitle.textContent = `心愿已安放于${selectedDeity.name}前`;
+    wishBlessing.textContent = selectedDeity.blessing;
+    wishForm.hidden = true;
+    wishResult.hidden = false;
+    drawnLot.hidden = true;
+    drawLot.disabled = false;
+    drawLot.textContent = "摇一支签";
+    if (soundEnabled) playDistantBell();
+    drawLot.focus();
+  });
+
+  drawLot.addEventListener("click", () => {
+    if (!selectedDeity || drawLot.disabled) return;
+    drawLot.disabled = true;
+    drawLot.textContent = "正在摇签";
+    drawnLot.hidden = true;
+    fortuneCylinder.setAttribute("aria-busy", "true");
+    if (!reducedMotion.matches) fortuneCylinder.classList.add("is-shaking");
+
+    window.clearTimeout(lotTimer);
+    lotTimer = window.setTimeout(() => {
+      const lot = lots[Math.floor(Math.random() * lots.length)];
+      lotGrade.textContent = `${lot.grade} · 山隐心愿签`;
+      lotTitle.textContent = lot.title;
+      lotPoem.textContent = lot.poem;
+      lotReading.textContent = lot.reading;
+      fortuneCylinder.classList.remove("is-shaking");
+      fortuneCylinder.removeAttribute("aria-busy");
+      drawnLot.hidden = false;
+      drawLot.textContent = "此愿已摇签";
+      drawnLot.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "nearest" });
+    }, reducedMotion.matches ? 0 : 1100);
+  });
+
+  $("#wish-meditate").addEventListener("click", () => {
+    if (!selectedDeity) return;
+    const deity = selectedDeity;
+    wishDialog.close();
+    beginArrival(deity);
+  });
+
+  renderDeityCards();
 
   function loadBeadTotal() {
     try {
@@ -713,6 +984,7 @@
       "2": () => $('[data-gesture="bow"]').click(),
       "3": () => openDialog("woodfish-dialog"),
       "4": () => openDialog("beads-dialog"),
+      "5": () => openDialog("wish-dialog"),
       m: () => soundToggle.click(),
       M: () => soundToggle.click(),
     };

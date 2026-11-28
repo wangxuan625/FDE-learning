@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#16241f">
-    <meta name="description" content="山隐是一处安放在浏览器里的安静角落。听一声木鱼，数一粒念珠，给自己 15 秒宁静。">
+    <meta name="description" content="山隐是一处安放在浏览器里的中文山寺。入心愿殿许愿摇签，听木鱼、数念珠，给自己 15 秒宁静。">
     <title>山隐 STILL TEMPLE — 把此刻，还给宁静</title>
     <link rel="preconnect" href="https://trae-api-cn.mchost.guru">
     <link rel="stylesheet" href="styles.css">
@@ -129,6 +129,13 @@
               </svg>
               <span>念珠</span><kbd>4</kbd>
             </button>
+            <button class="tool" type="button" data-open="wish-dialog" aria-label="许愿，快捷键 5">
+              <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M6 24V11l8-6 8 6v13M4 24h20M10 24v-8h8v8" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M11 11h6M14 8v6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+              </svg>
+              <span>许愿</span><kbd>5</kbd>
+            </button>
           </div>
         </section>
 
@@ -201,12 +208,70 @@
       <p class="privacy-note">所有声音均由浏览器即时合成，不加载外部录音。</p>
     </dialog>
 
+    <dialog class="panel panel--wish" id="wish-dialog" aria-labelledby="wish-title">
+      <button class="dialog-close" type="button" data-close aria-label="关闭心愿殿">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <p class="panel__eyebrow">HALL OF WISHES</p>
+      <h2 id="wish-title">心有愿，行有光。</h2>
+      <p class="panel__lead">选一尊造像，安放一个心愿。祈愿不是交换，而是提醒自己向善、向前。</p>
+
+      <div class="wish-select-step" id="wish-select-step">
+        <div class="deity-grid" id="deity-grid" role="group" aria-label="选择供奉造像"></div>
+        <p class="wish-tradition-note">院内同时供奉佛菩萨、道教与民间神明，称谓依中国传统习俗分别列示。</p>
+      </div>
+
+      <form class="wish-compose" id="wish-form" hidden>
+        <div class="wish-selected">
+          <img id="wish-selected-image" alt="">
+          <div>
+            <span id="wish-selected-temple"></span>
+            <strong id="wish-selected-name"></strong>
+            <p id="wish-selected-description"></p>
+          </div>
+        </div>
+        <div class="wish-prompts" id="wish-prompts" aria-label="心愿示例"></div>
+        <label class="wish-label" for="wish-text">写下你的心愿</label>
+        <textarea id="wish-text" maxlength="120" rows="3" placeholder="愿我珍惜当下，踏实走好每一步……" required></textarea>
+        <div class="wish-compose-meta"><span>最多 120 字</span><span>不上传 · 不保存</span></div>
+        <div class="wish-actions">
+          <button class="panel-action" type="submit">安放心愿</button>
+          <button class="reset-button" id="wish-back" type="button">重新选择</button>
+        </div>
+      </form>
+
+      <section class="wish-result" id="wish-result" aria-live="polite" hidden>
+        <p class="wish-result__eyebrow">心愿已安放</p>
+        <h3 id="wish-result-title"></h3>
+        <p class="wish-blessing" id="wish-blessing"></p>
+        <div class="fortune-cylinder" id="fortune-cylinder" role="img" aria-label="竹制签筒">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="drawn-lot" id="drawn-lot" hidden>
+          <span class="drawn-lot__grade" id="lot-grade"></span>
+          <h4 id="lot-title"></h4>
+          <p class="drawn-lot__poem" id="lot-poem"></p>
+          <p class="drawn-lot__reading" id="lot-reading"></p>
+        </div>
+        <div class="wish-actions">
+          <button class="panel-action" id="draw-lot" type="button">摇一支签</button>
+          <button class="panel-action panel-action--quiet" id="wish-meditate" type="button">入殿静坐</button>
+        </div>
+        <button class="reset-button wish-again" id="wish-again" type="button">再许一愿</button>
+        <p class="lot-disclaimer">签文为山隐原创，只作自我观照，不作预言，也不替代医疗、法律或财务等专业意见。</p>
+      </section>
+    </dialog>
+
     <dialog class="panel panel--meditation" id="meditation-dialog" aria-labelledby="meditation-title">
       <button class="dialog-close" type="button" data-close aria-label="结束并关闭静坐">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
       </button>
       <p class="panel__eyebrow">FIFTEEN SECONDS OF STILLNESS</p>
       <h2 id="meditation-title">把 15 秒，留给自己</h2>
+      <figure class="meditation-deity" id="meditation-deity" hidden>
+        <img id="meditation-deity-image" alt="">
+        <figcaption><strong id="meditation-deity-name"></strong><span id="meditation-deity-temple"></span></figcaption>
+      </figure>
       <div class="breath-visual" id="breath-visual" data-phase="ready">
         <div class="breath-visual__halo"></div>
         <div class="breath-visual__core">
