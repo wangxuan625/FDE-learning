@@ -28,6 +28,7 @@
   const beadNext = $("#bead-next");
   const beadsReset = $("#beads-reset");
   const storageKey = "still-temple.beads.v1";
+  const meditationDuration = 15;
 
   let toastTimer;
   let gestureTimer;
@@ -38,7 +39,7 @@
   let beadTotal = loadBeadTotal();
   let meditationTimer;
   let meditationEndAt = 0;
-  let meditationRemaining = 60;
+  let meditationRemaining = meditationDuration;
 
   function showToast(message) {
     window.clearTimeout(toastTimer);
@@ -146,31 +147,46 @@
     if (!audioContext || !masterGain) return;
 
     const now = audioContext.currentTime;
-    const body = audioContext.createOscillator();
-    const overtone = audioContext.createOscillator();
-    const bodyGain = audioContext.createGain();
-    const overtoneGain = audioContext.createGain();
+    const strikeLength = Math.ceil(audioContext.sampleRate * 0.075);
+    const strikeBuffer = audioContext.createBuffer(1, strikeLength, audioContext.sampleRate);
+    const strikeData = strikeBuffer.getChannelData(0);
 
-    body.type = "sine";
-    body.frequency.setValueAtTime(205, now);
-    body.frequency.exponentialRampToValueAtTime(92, now + 0.32);
-    bodyGain.gain.setValueAtTime(0.0001, now);
-    bodyGain.gain.exponentialRampToValueAtTime(0.9, now + 0.006);
-    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
+    for (let index = 0; index < strikeLength; index += 1) {
+      const decay = 1 - index / strikeLength;
+      strikeData[index] = (Math.random() * 2 - 1) * decay * decay;
+    }
 
-    overtone.type = "triangle";
-    overtone.frequency.setValueAtTime(680, now);
-    overtone.frequency.exponentialRampToValueAtTime(310, now + 0.12);
-    overtoneGain.gain.setValueAtTime(0.0001, now);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.2, now + 0.003);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    const strike = audioContext.createBufferSource();
+    const strikeFilter = audioContext.createBiquadFilter();
+    const strikeGain = audioContext.createGain();
+    strike.buffer = strikeBuffer;
+    strikeFilter.type = "bandpass";
+    strikeFilter.frequency.value = 1450;
+    strikeFilter.Q.value = 0.75;
+    strikeGain.gain.setValueAtTime(0.65, now);
+    strikeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+    strike.connect(strikeFilter).connect(strikeGain).connect(masterGain);
+    strike.start(now);
 
-    body.connect(bodyGain).connect(masterGain);
-    overtone.connect(overtoneGain).connect(masterGain);
-    body.start(now);
-    overtone.start(now);
-    body.stop(now + 0.55);
-    overtone.stop(now + 0.2);
+    const resonances = [
+      { frequency: 510, endFrequency: 430, level: 0.7, duration: 0.22, type: "triangle" },
+      { frequency: 825, endFrequency: 720, level: 0.34, duration: 0.15, type: "sine" },
+      { frequency: 1320, endFrequency: 1100, level: 0.14, duration: 0.09, type: "sine" },
+    ];
+
+    resonances.forEach(({ frequency, endFrequency, level, duration, type }) => {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, now);
+      oscillator.frequency.exponentialRampToValueAtTime(endFrequency, now + duration);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(level, now + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      oscillator.connect(gain).connect(masterGain);
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.01);
+    });
   }
 
   woodfishStriker.addEventListener("click", () => {
@@ -214,9 +230,7 @@
 
   function renderMeditation() {
     breathCount.textContent = formatTime(meditationRemaining);
-    const elapsed = 60 - meditationRemaining;
-    const phaseTime = elapsed % 12;
-    let phase = "ready";
+    const elapsed = meditationDuration - meditationRemaining;
 
     if (meditationRemaining === 0) {
       breathPhase.textContent = "这一刻，已足够。";
@@ -224,20 +238,19 @@
       return;
     }
 
-    if (phaseTime < 4) {
-      phase = "inhale";
+    if (elapsed < 4) {
+      breathVisual.dataset.phase = "inhale";
       breathPhase.textContent = "缓缓吸气";
       meditationGuide.textContent = "让光圈展开，也让身体慢慢放松。";
-    } else if (phaseTime < 6) {
-      phase = "hold";
+    } else if (elapsed < 6) {
+      breathVisual.dataset.phase = "hold";
       breathPhase.textContent = "轻轻停驻";
       meditationGuide.textContent = "不必用力，只是安静地停在这里。";
     } else {
-      phase = "exhale";
+      breathVisual.dataset.phase = "exhale";
       breathPhase.textContent = "慢慢呼气";
       meditationGuide.textContent = "把紧绷与杂念，随呼吸轻轻放下。";
     }
-    breathVisual.dataset.phase = phase;
   }
 
   function pauseMeditation() {
@@ -258,7 +271,7 @@
       window.clearInterval(meditationTimer);
       meditationTimer = undefined;
       breathVisual.classList.remove("is-active", "is-paused");
-      meditationStart.textContent = "再静坐一分钟";
+      meditationStart.textContent = "再静坐 15 秒";
     }
   }
 
@@ -268,7 +281,7 @@
       return;
     }
 
-    if (meditationRemaining === 0) meditationRemaining = 60;
+    if (meditationRemaining === 0) meditationRemaining = meditationDuration;
     meditationEndAt = Date.now() + meditationRemaining * 1000;
     breathVisual.classList.add("is-active");
     breathVisual.classList.remove("is-paused");
@@ -280,11 +293,11 @@
   function resetMeditation() {
     window.clearInterval(meditationTimer);
     meditationTimer = undefined;
-    meditationRemaining = 60;
+    meditationRemaining = meditationDuration;
     breathVisual.classList.remove("is-active", "is-paused");
     breathVisual.dataset.phase = "ready";
     breathPhase.textContent = "准备好了吗？";
-    breathCount.textContent = "1:00";
+    breathCount.textContent = "0:15";
     meditationGuide.textContent = "放松肩膀，轻轻跟随光圈呼吸。";
     meditationStart.textContent = "开始静坐";
   }

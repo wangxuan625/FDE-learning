@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#16241f">
-    <meta name="description" content="山隐是一处安放在浏览器里的安静角落。听一声木鱼，数一粒念珠，给自己一分钟宁静。">
+    <meta name="description" content="山隐是一处安放在浏览器里的安静角落。听一声木鱼，数一粒念珠，给自己 15 秒宁静。">
     <title>山隐 STILL TEMPLE — 把此刻，还给宁静</title>
     <link rel="preconnect" href="https://trae-api-cn.mchost.guru">
     <link rel="stylesheet" href="styles.css">
@@ -22,9 +22,18 @@
           alt=""
           fetchpriority="high"
         >
+        <div class="scene__glow"></div>
         <div class="scene__shade"></div>
         <div class="mist mist--one"></div>
         <div class="mist mist--two"></div>
+        <div class="fireflies">
+          <span style="--x: 57%; --y: 64%; --delay: -2s; --duration: 9s"></span>
+          <span style="--x: 71%; --y: 43%; --delay: -6s; --duration: 12s"></span>
+          <span style="--x: 83%; --y: 69%; --delay: -4s; --duration: 10s"></span>
+          <span style="--x: 66%; --y: 78%; --delay: -8s; --duration: 13s"></span>
+          <span style="--x: 91%; --y: 36%; --delay: -1s; --duration: 11s"></span>
+          <span style="--x: 48%; --y: 74%; --delay: -7s; --duration: 14s"></span>
+        </div>
         <div class="grain"></div>
       </div>
 
@@ -70,7 +79,7 @@
             <path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <p class="entry-note">无需登录 · 无需下载 · 只需一分钟</p>
+        <p class="entry-note">无需登录 · 无需下载 · 只需 15 秒</p>
       </section>
 
       <p class="side-poem" aria-hidden="true">山不言，水不语，万物自有回声</p>
@@ -152,18 +161,18 @@
       <button class="dialog-close" type="button" data-close aria-label="结束并关闭静坐">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
       </button>
-      <p class="panel__eyebrow">A MINUTE OF STILLNESS</p>
-      <h2 id="meditation-title">把一分钟，留给自己</h2>
+      <p class="panel__eyebrow">FIFTEEN SECONDS OF STILLNESS</p>
+      <h2 id="meditation-title">把 15 秒，留给自己</h2>
       <div class="breath-visual" id="breath-visual" data-phase="ready">
         <div class="breath-visual__halo"></div>
         <div class="breath-visual__core">
           <span id="breath-phase">准备好了吗？</span>
-          <time id="breath-count">1:00</time>
+          <time id="breath-count">0:15</time>
         </div>
       </div>
       <p class="meditation-guide" id="meditation-guide">放松肩膀，轻轻跟随光圈呼吸。</p>
       <button class="panel-action" id="meditation-start" type="button">开始静坐</button>
-      <p class="rhythm-note">吸气 4 秒 · 停驻 2 秒 · 呼气 6 秒</p>
+      <p class="rhythm-note">吸气 4 秒 · 停驻 2 秒 · 呼气 9 秒</p>
     </dialog>
 
     <dialog class="panel panel--woodfish" id="woodfish-dialog" aria-labelledby="woodfish-title">
