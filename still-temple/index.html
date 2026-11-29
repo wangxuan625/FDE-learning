@@ -108,7 +108,7 @@
               </svg>
               <span>合十</span><kbd>1</kbd>
             </button>
-            <button class="tool" type="button" data-gesture="bow" aria-label="礼拜，快捷键 2">
+            <button class="tool" type="button" data-open="bow-dialog" aria-label="礼拜，快捷键 2">
               <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
                 <circle cx="14" cy="7" r="2.5" stroke="currentColor" stroke-width="1.25"/>
                 <path d="m13 11-3 6 5 2 3 5m-8-7-4 5m4-11 6 3 4-1" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
@@ -208,6 +208,73 @@
       <p class="privacy-note">所有声音均由浏览器即时合成，不加载外部录音。</p>
     </dialog>
 
+    <template id="monk-template">
+      <div class="monk-actor" aria-hidden="true">
+        <svg class="monk monk--standing" viewBox="0 0 180 230" fill="none">
+          <ellipse class="monk-shadow" cx="90" cy="215" rx="43" ry="8"/>
+          <g class="monk__upper">
+            <path d="M60 105Q90 86 120 105l13 91q-43 23-86 0l13-91Z" fill="#9a6544"/>
+            <path d="M91 99q19 35 17 105l25-8-13-91-29-6Z" fill="#6f4230"/>
+            <path d="M63 112Q43 137 59 160l25-21-7-16-10 12 7-19-11-4Z" fill="#a87550"/>
+            <path d="M117 112q20 25 4 48l-25-21 7-16 10 12-7-19 11-4Z" fill="#a87550"/>
+            <g class="monk__prayer-hands" fill="#d8b28d">
+              <path d="M85 123q5-4 8 3l3 27q-5 9-10 0l-1-30Z"/>
+              <path d="M95 123q-5-4-8 3l-3 27q5 9 10 0l1-30Z"/>
+            </g>
+            <path d="m74 99 16 22 16-22" stroke="#d9b67d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="61" cy="70" r="7" fill="#cfa77f"/>
+            <circle cx="119" cy="70" r="7" fill="#cfa77f"/>
+            <circle cx="90" cy="65" r="30" fill="#dbb892"/>
+            <path d="M74 66q6 5 12 0m8 0q6 5 12 0" stroke="#59483b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M85 81q5 3 10 0" stroke="#9a6d58" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M62 198v12m56-12v12" stroke="#514238" stroke-width="10" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <svg class="monk monk--seated" viewBox="0 0 180 230" fill="none">
+          <ellipse class="monk-shadow" cx="90" cy="210" rx="67" ry="10"/>
+          <ellipse cx="90" cy="196" rx="70" ry="18" fill="#574536" stroke="#a58b61" stroke-opacity=".5"/>
+          <g class="monk__seated-body">
+            <path d="M30 177q14-28 48-14 12 7 24 0 34-14 48 14-15 25-60 13-45 12-60-13Z" fill="#855438"/>
+            <path d="M55 105q35-20 70 0l4 65q-39 20-78 0l4-65Z" fill="#9a6544"/>
+            <path d="M91 99q19 29 15 78l23-7-4-65-34-6Z" fill="#6f4230"/>
+            <path d="m73 100 17 22 17-22" stroke="#d9b67d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M58 126q-8 24 16 36l16-10m32-26q8 24-16 36l-16-10" stroke="#a87550" stroke-width="14" stroke-linecap="round"/>
+            <path d="M73 158q17 12 34 0" stroke="#dbb892" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="61" cy="70" r="7" fill="#cfa77f"/>
+            <circle cx="119" cy="70" r="7" fill="#cfa77f"/>
+            <circle cx="90" cy="65" r="30" fill="#dbb892"/>
+            <path d="M74 66q6 5 12 0m8 0q6 5 12 0" stroke="#59483b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M85 81q5 3 10 0" stroke="#9a6d58" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+    </template>
+
+    <dialog class="panel panel--ritual" id="bow-dialog" aria-labelledby="bow-title">
+      <button class="dialog-close" type="button" data-close aria-label="关闭礼拜">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <p class="panel__eyebrow">A BOW, A QUIET MIND</p>
+      <h2 id="bow-title">一礼，把纷扰放下。</h2>
+      <p class="panel__lead">不必求快。跟随小和尚合掌、俯身、起身，把一念恭敬还给自己。</p>
+      <div class="ritual-stage" id="bow-stage" data-phase="ready">
+        <img class="ritual-stage__backdrop" id="bow-backdrop" alt="">
+        <div class="ritual-stage__shade" aria-hidden="true"></div>
+        <img class="ritual-stage__deity" id="bow-deity-image" alt="释迦牟尼佛造像插画">
+        <div class="monk-mount" data-monk></div>
+        <p class="ritual-stage__caption" id="bow-caption">端身正立，准备合掌。</p>
+      </div>
+      <ol class="bow-steps" aria-label="礼拜的三个步骤">
+        <li data-bow-step><span>01</span><strong>合掌</strong><small>收摄身心</small></li>
+        <li data-bow-step><span>02</span><strong>俯身</strong><small>放下执着</small></li>
+        <li data-bow-step><span>03</span><strong>起身</strong><small>善念前行</small></li>
+      </ol>
+      <div class="ritual-actions">
+        <button class="panel-action" id="bow-start" type="button">开始礼拜</button>
+        <p class="woodfish-count"><output id="bow-count">0</output> 次礼拜</p>
+      </div>
+    </dialog>
+
     <dialog class="panel panel--wish" id="wish-dialog" aria-labelledby="wish-title">
       <button class="dialog-close" type="button" data-close aria-label="关闭心愿殿">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
@@ -230,6 +297,11 @@
             <p id="wish-selected-description"></p>
           </div>
         </div>
+        <blockquote class="wish-vow" id="wish-vow"></blockquote>
+        <details class="wish-story">
+          <summary>读造像背景故事</summary>
+          <p id="wish-story"></p>
+        </details>
         <div class="wish-prompts" id="wish-prompts" aria-label="心愿示例"></div>
         <label class="wish-label" for="wish-text">写下你的心愿</label>
         <textarea id="wish-text" maxlength="120" rows="3" placeholder="愿我珍惜当下，踏实走好每一步……" required></textarea>
@@ -268,19 +340,25 @@
       </button>
       <p class="panel__eyebrow">FIFTEEN SECONDS OF STILLNESS</p>
       <h2 id="meditation-title">把 15 秒，留给自己</h2>
-      <figure class="meditation-deity" id="meditation-deity" hidden>
-        <img id="meditation-deity-image" alt="">
-        <figcaption><strong id="meditation-deity-name"></strong><span id="meditation-deity-temple"></span></figcaption>
-      </figure>
-      <div class="breath-visual" id="breath-visual" data-phase="ready">
-        <div class="breath-visual__halo"></div>
-        <div class="breath-visual__core">
-          <span id="breath-phase">准备好了吗？</span>
-          <time id="breath-count">0:15</time>
+      <div class="ritual-stage ritual-stage--meditation" id="meditation-stage" data-phase="empty">
+        <img class="ritual-stage__backdrop" id="meditation-backdrop" alt="">
+        <div class="ritual-stage__shade" aria-hidden="true"></div>
+        <figure class="ritual-stage__deity meditation-deity" id="meditation-deity" hidden>
+          <img id="meditation-deity-image" alt="">
+          <figcaption><strong id="meditation-deity-name"></strong><span id="meditation-deity-temple"></span></figcaption>
+        </figure>
+        <div class="monk-mount" data-monk></div>
+        <div class="breath-visual" id="breath-visual" data-phase="ready">
+          <div class="breath-visual__halo"></div>
+          <div class="breath-visual__core">
+            <span id="breath-phase">准备好了吗？</span>
+            <time id="breath-count">0:15</time>
+          </div>
         </div>
+        <p class="ritual-stage__caption" id="monk-caption">殿门已开，静候小和尚入座。</p>
       </div>
       <p class="meditation-guide" id="meditation-guide">放松肩膀，轻轻跟随光圈呼吸。</p>
-      <button class="panel-action" id="meditation-start" type="button">开始静坐</button>
+      <button class="panel-action" id="meditation-start" type="button" disabled>等待小和尚入座</button>
       <p class="rhythm-note">吸气 4 秒 · 停驻 2 秒 · 呼气 9 秒</p>
     </dialog>
 

@@ -1151,6 +1151,16 @@ svg {
   letter-spacing: 0.06em;
 }
 
+.deity-card__copy .deity-card__story {
+  display: block;
+  margin-top: 10px;
+  color: var(--gold);
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
 .wish-tradition-note {
   margin: 18px 0 0;
   color: rgba(213, 210, 196, 0.44);
@@ -1204,6 +1214,39 @@ svg {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.8;
+}
+
+.wish-vow {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border-left: 2px solid var(--gold);
+  background: rgba(219, 194, 142, 0.05);
+  color: var(--paper-soft);
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  line-height: 1.9;
+}
+
+.wish-story {
+  margin-top: 10px;
+  border: 1px solid rgba(240, 234, 220, 0.1);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+.wish-story summary {
+  padding: 11px 14px;
+  color: var(--gold);
+  cursor: pointer;
+  letter-spacing: 0.06em;
+}
+
+.wish-story p {
+  margin: 0;
+  padding: 0 14px 14px;
 }
 
 .wish-prompts {
@@ -1435,16 +1478,57 @@ svg {
   text-align: center;
 }
 
-.meditation-deity {
+.ritual-stage {
   position: relative;
-  width: 190px;
-  height: 148px;
-  margin: 18px auto 0;
+  height: 270px;
+  margin-top: 20px;
   overflow: hidden;
-  border: 1px solid rgba(219, 194, 142, 0.25);
-  border-radius: 96px 96px 13px 13px;
+  border: 1px solid rgba(219, 194, 142, 0.2);
+  border-radius: 18px;
+  background: #101c16;
+  isolation: isolate;
+}
+
+.ritual-stage__backdrop,
+.ritual-stage__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ritual-stage__backdrop {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.5;
+  filter: saturate(0.72) brightness(0.75);
+}
+
+.ritual-stage__shade {
+  z-index: -1;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(219, 194, 142, 0.08), transparent 46%),
+    linear-gradient(180deg, rgba(6, 14, 10, 0.2), rgba(6, 14, 10, 0.76));
+}
+
+.ritual-stage__deity {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 50%;
+  width: 104px;
+  height: 132px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  transform: translateX(-50%);
+  border: 1px solid rgba(219, 194, 142, 0.28);
+  border-radius: 54px 54px 9px 9px;
   background: #14221c;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.24);
+  object-fit: cover;
+  object-position: center 22%;
+  box-shadow: 0 0 35px rgba(219, 194, 142, 0.14);
 }
 
 .meditation-deity > img {
@@ -1459,8 +1543,8 @@ svg {
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 24px 8px 9px;
-  background: linear-gradient(transparent, rgba(6, 14, 10, 0.88));
+  padding: 22px 6px 7px;
+  background: linear-gradient(transparent, rgba(6, 14, 10, 0.92));
 }
 
 .meditation-deity strong,
@@ -1471,27 +1555,226 @@ svg {
 .meditation-deity strong {
   color: var(--gold-bright);
   font-family: var(--serif);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 0.1em;
-}
-
-.meditation-deity span {
-  margin-top: 3px;
-  color: rgba(240, 234, 220, 0.55);
-  font-size: 8px;
   letter-spacing: 0.08em;
 }
 
-.panel--meditation.has-deity .breath-visual {
-  width: 176px;
-  height: 176px;
-  margin-top: 14px;
-  margin-bottom: 14px;
+.meditation-deity span {
+  margin-top: 2px;
+  color: rgba(240, 234, 220, 0.6);
+  font-size: 7px;
+  letter-spacing: 0.04em;
 }
 
-.panel--meditation.has-deity .breath-visual__core {
-  inset: 25px;
+.ritual-stage__caption {
+  position: absolute;
+  z-index: 6;
+  right: 12px;
+  bottom: 8px;
+  left: 12px;
+  margin: 0;
+  color: rgba(240, 234, 220, 0.8);
+  font-family: var(--serif);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  text-align: center;
+  text-shadow: 0 1px 8px #000;
+}
+
+.monk-mount {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+
+.monk-actor {
+  position: absolute;
+  bottom: 23px;
+  left: 50%;
+  width: 145px;
+  height: 185px;
+  margin-left: -72px;
+  transform-origin: 50% 100%;
+  transition: opacity 0.3s ease;
+}
+
+.monk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.monk-shadow {
+  fill: rgba(2, 8, 5, 0.38);
+}
+
+.monk--standing,
+.monk--seated,
+.monk__upper,
+.monk__seated-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: opacity 0.35s ease, transform 0.75s ease;
+}
+
+.monk--seated {
+  opacity: 0;
+  transform: translateY(22px) scale(0.82);
+}
+
+.ritual-stage[data-phase="empty"] .monk-actor {
+  opacity: 0;
+}
+
+.ritual-stage[data-phase="walking"] .monk-actor {
+  animation: monk-enter 0.9s ease-out both;
+}
+
+.ritual-stage[data-phase="walking"] .monk--standing {
+  animation: monk-step 0.28s ease-in-out infinite alternate;
+}
+
+.ritual-stage[data-phase="turning"] .monk--standing {
+  opacity: 0.75;
+  transform: scaleX(0.18);
+}
+
+.ritual-stage[data-phase="seated"] .monk--standing,
+.ritual-stage[data-phase="meditating"] .monk--standing {
+  opacity: 0;
+  transform: translateY(45px) scaleY(0.62);
+}
+
+.ritual-stage[data-phase="seated"] .monk--seated {
+  opacity: 1;
+  transform: translateY(12px) scale(0.9);
+}
+
+.ritual-stage[data-phase="meditating"] .monk--seated {
+  opacity: 1;
+  transform: none;
+}
+
+.ritual-stage[data-phase="meditating"] .monk__seated-body {
+  animation: monk-breathe 4s ease-in-out infinite;
+}
+
+.ritual-stage[data-phase="bowing"] .monk__upper {
+  transform: translateY(18px) skewX(-13deg) scaleY(0.84);
+}
+
+.ritual-stage[data-phase="rising"] .monk__upper {
+  transform: translateY(3px) scaleY(0.98);
+}
+
+.ritual-stage[data-phase="complete"] .monk-actor {
+  filter: drop-shadow(0 0 14px rgba(219, 194, 142, 0.24));
+}
+
+.bow-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bow-steps li {
+  padding: 11px 5px;
+  border: 1px solid rgba(240, 234, 220, 0.1);
+  border-radius: 10px;
+  text-align: center;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.bow-steps li.is-active {
+  border-color: rgba(219, 194, 142, 0.5);
+  background: rgba(219, 194, 142, 0.08);
+}
+
+.bow-steps li.is-done {
+  border-color: rgba(219, 194, 142, 0.24);
+}
+
+.bow-steps span,
+.bow-steps strong,
+.bow-steps small {
+  display: block;
+}
+
+.bow-steps span {
+  color: var(--gold);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+.bow-steps strong {
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.bow-steps small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.ritual-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.ritual-actions .woodfish-count {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.panel--meditation .breath-visual {
+  position: absolute;
+  z-index: 5;
+  right: 14px;
+  bottom: 32px;
+  width: 112px;
+  height: 112px;
+  margin: 0;
+}
+
+.panel--meditation .breath-visual__core {
+  inset: 16px;
+}
+
+.panel--meditation #breath-phase {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.panel--meditation #breath-count {
+  font-size: 22px;
+}
+
+@keyframes monk-enter {
+  from { transform: translateX(180px); }
+  to { transform: translateX(0); }
+}
+
+@keyframes monk-step {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
+}
+
+@keyframes monk-breathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2px) scaleY(1.018); }
 }
 
 .breath-visual {
@@ -2171,15 +2454,30 @@ svg {
     gap: 9px;
   }
 
-  .meditation-deity {
-    width: 164px;
-    height: 128px;
-    margin-top: 14px;
+  .ritual-stage {
+    height: 240px;
   }
 
-  .panel--meditation.has-deity .breath-visual {
-    width: 158px;
-    height: 158px;
+  .ritual-stage__deity {
+    width: 90px;
+    height: 116px;
+  }
+
+  .monk-actor {
+    width: 122px;
+    height: 156px;
+    margin-left: -61px;
+  }
+
+  .panel--meditation .breath-visual {
+    right: 8px;
+    bottom: 30px;
+    width: 96px;
+    height: 96px;
+  }
+
+  .ritual-actions {
+    gap: 10px;
   }
 
   .about-principles {
